@@ -1,0 +1,94 @@
+/* 注入页面顶部的收藏栏条 */
+#bm360-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 34px;
+  background: #ffffff;
+  border-bottom: 1px solid #e6e6e6;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  z-index: 2147483646;
+  font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+  font-size: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+#bm360-bar::-webkit-scrollbar { height: 0; }
+
+#bm360-bar .bm-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  color: #333;
+  flex: none;
+}
+#bm360-bar .bm-item:hover { background: #e8f1fb; }
+#bm360-bar .bm-item img {
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  object-fit: contain;
+}
+#bm360-bar .bm-item .bm-folder-ico {
+  width: 15px;
+  height: 15px;
+  background: #f6c445;
+  clip-path: polygon(0 18%, 38% 18%, 46% 30%, 100% 30%, 100% 100%, 0 100%);
+}
+#bm360-bar .bm-item .bm-arrow { color: #aaa; font-size: 9px; }
+
+#bm360-bar .bm-toggle {
+  flex: none;
+  width: 24px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  cursor: pointer;
+  color: #888;
+}
+#bm360-bar .bm-toggle:hover { background: #e8f1fb; }
+
+/* 文件夹浮层 */
+#bm360-pop {
+  position: fixed;
+  top: 34px;
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.18);
+  min-width: 220px;
+  max-height: 420px;
+  overflow-y: auto;
+  z-index: 2147483647;
+  padding: 6px 0;
+  font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+  font-size: 12px;
+}
+#bm360-pop .bm-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  color: #333;
+}
+#bm360-pop .bm-item:hover { background: #e8f1fb; }
+#bm360-pop .bm-item img { width: 15px; height: 15px; border-radius: 3px; }
+#bm360-pop .bm-item .bm-folder-ico {
+  width: 15px; height: 15px; background: #f6c445;
+  clip-path: polygon(0 18%, 38% 18%, 46% 30%, 100% 30%, 100% 100%, 0 100%);
+}

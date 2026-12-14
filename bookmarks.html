@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>收藏夹</title>
+  <link rel="stylesheet" href="bookmarks.css">
+</head>
+<body>
+  <!-- 顶部工具栏 -->
+  <header class="bm-header">
+    <button id="rootBtn" class="act-btn root-btn" title="切换收藏夹根目录">书签栏 ▾</button>
+    <div class="search-box">
+      <svg class="icon-search" viewBox="0 0 16 16" width="14" height="14">
+        <circle cx="7" cy="7" r="5" fill="none" stroke="#888" stroke-width="1.5"/>
+        <line x1="11" y1="11" x2="14.5" y2="14.5" stroke="#888" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <input id="searchInput" type="text" placeholder="搜索收藏夹网址" autocomplete="off">
+      <button id="clearSearch" class="clear-btn" title="清空" hidden>×</button>
+    </div>
+    <div class="header-actions">
+      <button id="addCurrentBtn" class="act-btn" title="添加当前网页">
+        <span class="ico-star"></span><span class="lbl">添加网页</span>
+      </button>
+      <button id="addFolderBtn" class="act-btn" title="新建文件夹">
+        <span class="ico-folder"></span><span class="lbl">新建文件夹</span>
+      </button>
+      <button id="barToggle" class="act-btn" title="在页面顶部显示收藏栏">
+        <span class="ico-bar"></span><span class="lbl">收藏栏</span>
+      </button>
+      <button id="exportBtn" class="act-btn" title="导出收藏夹为 HTML">
+        <span class="ico-export"></span><span class="lbl">导出</span>
+      </button>
+      <button id="importBtn" class="act-btn" title="从 HTML 文件导入收藏夹">
+        <span class="ico-import"></span><span class="lbl">导入</span>
+      </button>
+      <button id="manageBtn" class="act-btn act-primary" title="打开 Chrome 收藏夹管理器">
+        <span>管理</span>
+      </button>
+      <button id="closeBtn" class="act-btn" title="关闭（Esc）">
+        <span>✕</span>
+      </button>
+      <input id="importFile" type="file" accept=".html,.htm" hidden>
+    </div>
+  </header>
+
+  <!-- 主体级联区 -->
+  <main id="cascade" class="cascade" aria-label="收藏夹列表"></main>
+  <main id="searchResult" class="search-result" hidden></main>
+
+  <div id="emptyState" class="empty-state" hidden>
+    <div class="empty-folder">📁</div>
+    <p>暂无收藏内容</p>
+  </div>
+
+  <!-- 右键菜单 -->
+  <div id="ctxMenu" class="ctx-menu" hidden></div>
+
+  <!-- 模态对话框 -->
+  <div id="modalMask" class="modal-mask" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-title" id="modalTitle">编辑</div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button id="modalCancel" class="btn">取消</button>
+        <button id="modalOk" class="btn btn-primary">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="bookmarks.js"></script>
+</body>
+</html>

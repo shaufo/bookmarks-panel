@@ -1,0 +1,357 @@
+/* ===== 收藏夹面板样式（独立页面 bookmarks.html / 当前页 iframe 浮层通用） ===== */
+
+html { height: 100%; margin: 0; padding: 0; }
+
+body {
+  --bg: #ffffff;
+  --border: #e8e8e8;
+  --text: #333333;
+  --text-sub: #888888;
+  --hover: #e8f1fb;
+  --hover-deep: #d8e9f8;
+  --folder: #f6c445;
+  --accent: #2f7cf6;
+  --shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+  --col-width: 196px;
+  --row-height: 30px;
+
+  /* 原生弹窗最大可用 800×600，按此尺寸排版 */
+  width: 800px;
+  height: 600px;
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Microsoft YaHei", "Segoe UI", "PingFang SC", sans-serif;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+body { position: relative; }
+
+body *,
+body *::before,
+body *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* hidden 属性必须优先于类内 display 声明，否则遮罩/空状态会常驻显示 */
+[hidden] { display: none !important; }
+
+button { font-family: inherit; }
+
+/* ===== 顶部工具栏 ===== */
+.bm-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: #fafafa;
+  height: 51px;
+  flex: none;
+}
+
+.search-box {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  height: 30px;
+  padding: 0 8px;
+}
+.search-box:focus-within { border-color: var(--accent); }
+.icon-search { margin-right: 6px; flex: none; }
+.search-box input {
+  flex: 1;
+  border: none;
+  outline: none;
+  height: 100%;
+  font-size: 13px;
+  color: var(--text);
+  background: transparent;
+}
+.clear-btn {
+  border: none;
+  background: none;
+  color: var(--text-sub);
+  font-size: 15px;
+  cursor: pointer;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+.clear-btn:hover { background: #eee; color: #333; }
+
+.header-actions { display: flex; align-items: center; gap: 4px; }
+
+.act-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+/* 弹窗空间有限：按钮只留图标，文案放到 title 提示里 */
+.act-btn .lbl { display: none; }
+.root-btn { font-size: 12px; font-weight: 600; padding: 0 9px; }
+.act-btn:hover { background: var(--hover); border-color: #cfe2f7; }
+.act-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.act-primary:hover { background: #1f6ae0; }
+.act-btn.bar-on { background: var(--hover); border-color: var(--accent); color: var(--accent); }
+
+/* 按钮内小图标 */
+.ico-star::before { content: "★"; color: #f5b301; }
+.ico-folder::before { content: "📁"; font-size: 12px; }
+.ico-export::before { content: "⬇"; }
+.ico-import::before { content: "⬆"; }
+.ico-bar::before { content: "▤"; }
+
+/* ===== 主列表：固定三列流式排布，第三列容纳剩余内容并可滚动 ===== */
+.cascade {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+}
+.cascade .col {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 4px 0;
+  border-right: 1px solid var(--border);
+  overflow: hidden;
+}
+.cascade .col:last-child { border-right: none; }
+.cascade .col-scroll { overflow-y: auto; }
+
+.search-result {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+
+/* 文件夹悬浮子菜单：固定单列宽度 */
+.flyout {
+  position: fixed;
+  z-index: 3000;
+  width: 268px;
+  max-width: 268px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #fff;
+  border: 1px solid #e2e2e2;
+  border-radius: 8px;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.2);
+  padding: 5px 0;
+}
+.flyout .row { width: 100%; }
+
+.col-title {
+  padding: 8px 12px 4px;
+  color: var(--text-sub);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ===== 条目行 ===== */
+.row {
+  display: flex;
+  align-items: center;
+  height: var(--row-height);
+  padding: 0 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  position: relative;
+  user-select: none;
+}
+.row:hover, .row.hover { background: var(--hover); }
+.row.dragover { background: var(--hover-deep); box-shadow: inset 0 2px 0 var(--accent); }
+
+.row .favicon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-right: 8px;
+  border-radius: 3px;
+  object-fit: contain;
+}
+.row .folder-ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-right: 8px;
+  background: var(--folder);
+  clip-path: polygon(0 18%, 38% 18%, 46% 30%, 100% 30%, 100% 100%, 0 100%);
+  position: relative;
+}
+.row .label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+}
+.row .arrow {
+  flex: none;
+  margin-left: 6px;
+  color: #aaa;
+  font-size: 10px;
+}
+.row .count {
+  flex: none;
+  margin-left: 6px;
+  color: #bbb;
+  font-size: 11px;
+}
+
+.row.dragging { opacity: 0.45; }
+
+/* ===== 搜索结果 ===== */
+.search-result { flex-direction: column; overflow-y: auto; padding: 4px 0; }
+.sr-row {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 16px;
+  cursor: pointer;
+}
+.sr-row:hover { background: var(--hover); }
+.sr-row .favicon { width: 16px; height: 16px; margin-right: 9px; border-radius: 3px; }
+.sr-row .sr-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-row .sr-path { color: var(--text-sub); font-size: 11px; margin-left: 10px; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ===== 空状态 ===== */
+.empty-state {
+  position: absolute;
+  inset: 51px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-sub);
+  gap: 10px;
+}
+.empty-folder { font-size: 40px; opacity: 0.6; }
+
+/* ===== 右键菜单 ===== */
+.ctx-menu {
+  position: fixed;
+  z-index: 1000;
+  min-width: 208px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  border: 1px solid #eee;
+  padding: 6px 0;
+  overflow: hidden;
+}
+.ctx-item {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 16px;
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ctx-item:hover { background: var(--hover); }
+.ctx-item.disabled { color: #bbb; pointer-events: none; }
+.ctx-item .ctx-ico { width: 18px; margin-right: 8px; text-align: center; }
+.ctx-sep { height: 1px; background: #eee; margin: 5px 0; }
+
+/* ===== 模态对话框 ===== */
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+.modal {
+  width: 400px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.modal-title {
+  padding: 14px 18px 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.modal-body { padding: 10px 18px; }
+.form-row { margin-bottom: 12px; }
+.form-row label { display: block; margin-bottom: 5px; color: var(--text-sub); font-size: 12px; }
+.form-row input {
+  width: 100%;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0 10px;
+  font-size: 13px;
+  outline: none;
+}
+.form-row input:focus { border-color: var(--accent); }
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 18px 16px;
+}
+.btn {
+  height: 30px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.btn:hover { background: var(--hover); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { background: #1f6ae0; }
+
+/* ===== Toast ===== */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 34px;
+  transform: translateX(-50%);
+  background: rgba(40, 40, 40, 0.92);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 12px;
+  z-index: 3000;
+  box-shadow: var(--shadow);
+}
+
+/* 滚动条 */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #d5d5d5; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #bbb; }
+::-webkit-scrollbar-track { background: transparent; }
